@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "গাছপালা",
+    "slug": "gachpala",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gachpala.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "গাছ শনাক্ত করতে ক্যামেরা দিয়ে ছবি তোলা হয়।",
+        "NSPhotoLibraryUsageDescription": "গ্যালারি থেকে গাছের ছবি বাছাই করতে অনুমতি প্রয়োজন।"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1F4D2B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.gachpala.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "server",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FBF6EC",
+          "image": "./assets/icon.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "গাছ শনাক্ত করতে ক্যামেরা দিয়ে ছবি তোলা হয়।",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "গ্যালারি থেকে গাছের ছবি বাছাই করতে অনুমতি প্রয়োজন।"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1F4D2B"
+        }
+      ]
+    ],
+    "scheme": "gachpala",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "633a4cfd-542c-4ac6-9152-b43fe3946ecb"
+      }
+    },
+    "owner": "webry-technologies"
+  }
+}
