@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, shadow, spacing } from '@/constants/theme';
 import type { SavedPlant } from '@/types/plant';
 import { daysUntilWatering, healthStatus, wateringCountdownText } from '@/utils/plantStatus';
 
@@ -39,7 +39,7 @@ export function PlantCard({ plant, onPress }: PlantCardProps) {
         </AppText>
         <View style={[styles.countdown, due && styles.countdownDue]}>
           <Ionicons name="water" size={13} color={due ? colors.terracotta : colors.leaf} />
-          <AppText variant="label" color={due ? colors.terracotta : colors.forest} numberOfLines={2} style={styles.flex}>
+          <AppText variant="label" color={due ? colors.terracottaText : colors.forest} numberOfLines={2} style={styles.flex}>
             {wateringCountdownText(days)}
           </AppText>
         </View>
@@ -64,21 +64,21 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(20,54,32,0.75)',
+    backgroundColor: colors.scrimForest,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  body: { padding: 12, gap: 2 },
-  nickname: { marginTop: 4 },
+  body: { padding: spacing.md, gap: spacing.xxs },
+  nickname: { marginTop: spacing.xs },
   countdown: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    marginTop: 6,
+    gap: spacing.xs,
+    marginTop: spacing.sm,
     backgroundColor: colors.leafSoft,
     borderRadius: radius.sm,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   countdownDue: { backgroundColor: colors.terracottaSoft },
   flex: { flex: 1 },

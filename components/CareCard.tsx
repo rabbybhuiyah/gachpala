@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, shadow, spacing } from '@/constants/theme';
 
 import { AppText } from './AppText';
 
@@ -40,7 +40,7 @@ export function CareGuideList({ sunlightBn, wateringBn, soilBn, toxicityBn }: Ca
   return (
     <View style={styles.list}>
       <CareCard icon="sunny" title="সূর্যালোক" value={sunlightBn} tint={colors.amber} tintBg={colors.amberSoft} />
-      <CareCard icon="water" title="পানি দেওয়ার নিয়ম" value={wateringBn} tint="#2B7BB9" tintBg="#DCEBF6" />
+      <CareCard icon="water" title="পানি দেওয়ার নিয়ম" value={wateringBn} tint={colors.water} tintBg={colors.waterSoft} />
       <CareCard icon="layers" title="মাটির ধরন" value={soilBn} tint={colors.terracotta} tintBg={colors.terracottaSoft} />
       <CareCard icon="warning" title="সতর্কতা" value={toxicityBn} tint={colors.danger} tintBg={colors.dangerSoft} />
     </View>
@@ -48,13 +48,13 @@ export function CareGuideList({ sunlightBn, wateringBn, soilBn, toxicityBn }: Ca
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 10 },
+  list: { gap: spacing.md },
   card: {
     flexDirection: 'row',
-    gap: 14,
+    gap: spacing.lg,
     backgroundColor: colors.card,
     borderRadius: radius.md,
-    padding: 14,
+    padding: spacing.lg,
     alignItems: 'flex-start',
     ...shadow,
   },

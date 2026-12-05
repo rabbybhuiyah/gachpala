@@ -16,7 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { colors, fonts } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
 import { getDb } from '@/services/db';
 import { configureNotificationHandler, syncReminders } from '@/services/notifications';
 
@@ -96,7 +96,7 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.cream },
           headerTintColor: colors.forest,
-          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 18 },
+          headerTitleStyle: { fontFamily: typography.heading.fontFamily, fontSize: typography.heading.fontSize },
           headerShadowVisible: false,
           headerBackTitle: 'ফিরে যান',
           contentStyle: { backgroundColor: colors.cream },
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cream,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-    gap: 12,
+    padding: spacing.xxxl,
+    gap: spacing.md,
   },
 });

@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { colors } from '@/constants/theme';
+import { colors, spacing } from '@/constants/theme';
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -121,15 +121,15 @@ export default function CameraScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: colors.black },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream },
   permissionWrap: {
     flex: 1,
     backgroundColor: colors.cream,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-    gap: 10,
+    padding: spacing.xxxl,
+    gap: spacing.md,
   },
   permIcon: {
     width: 96,
@@ -138,30 +138,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.leafSoft,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
-  permActions: { alignSelf: 'stretch', gap: 8, marginTop: 16 },
+  permActions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.lg },
   overlay: { flex: 1, justifyContent: 'space-between' },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.lg },
   roundBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: colors.scrim,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hint: { backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999 },
+  hint: { backgroundColor: colors.scrim, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 999 },
   frame: {
     alignSelf: 'center',
     width: '78%',
     aspectRatio: 1,
     borderRadius: 28,
     borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.8)',
+    borderColor: colors.overlayLightStrong,
     borderStyle: 'dashed',
   },
-  bottomBar: { alignItems: 'center', gap: 10, paddingBottom: 24 },
+  bottomBar: { alignItems: 'center', gap: spacing.md, paddingBottom: spacing.xxl },
   shutter: {
     width: 80,
     height: 80,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     borderColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: colors.overlayLight,
   },
   shutterInner: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white },
 });

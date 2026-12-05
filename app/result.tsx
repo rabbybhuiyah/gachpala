@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { CareGuideList } from '@/components/CareCard';
-import { colors, fonts, radius, shadow } from '@/constants/theme';
+import { colors, radius, shadow, spacing, typography } from '@/constants/theme';
 import { insertPlant } from '@/services/db';
 import { persistPlantImage } from '@/services/imageStorage';
 import { identifyPlant, PlantIdError, type PlantIdErrorCode } from '@/services/plantIdentifier';
@@ -132,7 +132,7 @@ export default function ResultScreen() {
     const keyProblem = state.code === 'MISSING_API_KEY' || state.code === 'INVALID_API_KEY';
     const notPlant = state.code === 'NOT_A_PLANT';
     return (
-      <ScrollView contentContainerStyle={[styles.errorWrap, { paddingBottom: insets.bottom + 24 }]}>
+      <ScrollView contentContainerStyle={[styles.errorWrap, { paddingBottom: insets.bottom + spacing.xxl }]}>
         {uri ? <Image source={{ uri }} style={styles.errorImage} /> : null}
         <View style={[styles.errorIcon, notPlant && { backgroundColor: colors.amberSoft }]}>
           <Ionicons
@@ -172,7 +172,7 @@ export default function ResultScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxxl }]}
         keyboardShouldPersistTaps="handled"
       >
         <Image source={{ uri }} style={styles.heroImage} />
@@ -211,7 +211,7 @@ export default function ResultScreen() {
             value={nickname}
             onChangeText={setNickname}
             placeholder={`যেমন: বারান্দার ${data.commonNameBn}`}
-            placeholderTextColor="#9AA39B"
+            placeholderTextColor={colors.placeholder}
             style={styles.input}
             maxLength={40}
             returnKeyType="done"
@@ -228,21 +228,21 @@ export default function ResultScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.cream },
-  content: { padding: 20, gap: 16 },
-  loadingWrap: { flex: 1, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  content: { padding: spacing.xl, gap: spacing.lg },
+  loadingWrap: { flex: 1, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl },
   loadingImage: { ...StyleSheet.absoluteFill, opacity: 0.25 },
   loadingCard: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
-    paddingVertical: 32,
-    paddingHorizontal: 24,
+    paddingVertical: spacing.xxxl,
+    paddingHorizontal: spacing.xxl,
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
     width: '100%',
     ...shadow,
   },
-  errorWrap: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
-  errorImage: { width: 140, height: 140, borderRadius: radius.lg, marginBottom: 8, opacity: 0.85 },
+  errorWrap: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xxxl, gap: spacing.md },
+  errorImage: { width: 140, height: 140, borderRadius: radius.lg, marginBottom: spacing.sm, opacity: 0.85 },
   errorIcon: {
     width: 72,
     height: 72,
@@ -251,39 +251,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  errorActions: { alignSelf: 'stretch', gap: 8, marginTop: 12 },
+  errorActions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.md },
   heroImage: { width: '100%', aspectRatio: 1.2, borderRadius: radius.lg, backgroundColor: colors.sand },
   nameBlock: { gap: 0 },
   confidence: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
     alignSelf: 'flex-start',
     backgroundColor: colors.leafSoft,
     borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    marginBottom: 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xxs,
+    marginBottom: spacing.xs,
   },
   scientific: { fontStyle: 'italic', fontFamily: undefined },
-  section: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, ...shadow },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
+  section: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.lg, ...shadow },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs },
   addCard: {
     backgroundColor: colors.sand,
     borderRadius: radius.lg,
-    padding: 18,
-    gap: 10,
-    marginTop: 8,
+    padding: spacing.xl,
+    gap: spacing.md,
+    marginTop: spacing.sm,
   },
   input: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontFamily: fonts.regular,
-    fontSize: 16,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    fontFamily: typography.input.fontFamily,
+    fontSize: typography.input.fontSize,
     color: colors.text,
   },
 });

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
-import { colors } from '@/constants/theme';
+import { colors, spacing } from '@/constants/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -32,7 +32,7 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24, gap: 8 },
+  wrap: { alignItems: 'center', paddingVertical: spacing.x5l, paddingHorizontal: spacing.xxl, gap: spacing.sm },
   iconCircle: {
     width: 96,
     height: 96,
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.leafSoft,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
-  message: { marginBottom: 12, maxWidth: 300 },
+  message: { marginBottom: spacing.md, maxWidth: 300 },
 });

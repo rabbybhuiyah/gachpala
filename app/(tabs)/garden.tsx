@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { EmptyState } from '@/components/EmptyState';
 import { PlantCard } from '@/components/PlantCard';
-import { colors } from '@/constants/theme';
+import { colors, spacing } from '@/constants/theme';
 import { getAllPlants } from '@/services/db';
 import type { SavedPlant } from '@/types/plant';
 import { toBanglaNumber } from '@/utils/banglaNumbers';
@@ -89,10 +89,10 @@ export default function GardenScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.cream },
-  header: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 },
+  header: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.sm },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { padding: 14, paddingBottom: 32, flexGrow: 1 },
-  row: { gap: 14 },
-  cell: { flex: 1, marginBottom: 14 },
-  lastOdd: { maxWidth: '50%', paddingRight: 7 },
+  list: { padding: spacing.lg, paddingBottom: spacing.xxxl, flexGrow: 1 },
+  row: { gap: spacing.lg },
+  cell: { flex: 1, marginBottom: spacing.lg },
+  lastOdd: { maxWidth: '50%', paddingRight: spacing.sm },
 });

@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { resolveApiKey } from '@/services/apiKey';
 import { SERVER_AVAILABLE } from '@/services/plantIdentifier';
 
@@ -102,7 +102,7 @@ export default function IdentifyScreen() {
           <AppText variant="heading" color={colors.cream} align="center">
             গাছের ছবি তুলে চিনে নিন
           </AppText>
-          <AppText variant="caption" color="#CFE1CF" align="center">
+          <AppText variant="caption" color={colors.onForestMuted} align="center">
             পাতা, ফুল বা পুরো গাছ — যেকোনো কিছুর ছবি দিন
           </AppText>
         </Pressable>
@@ -142,16 +142,16 @@ const CORNER = 28;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.cream },
-  content: { padding: 20, paddingBottom: 40, gap: 18 },
+  content: { padding: spacing.xl, paddingBottom: spacing.x4l, gap: spacing.xl },
   header: { gap: 0 },
   flex: { flex: 1 },
   warning: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: spacing.md,
     backgroundColor: colors.terracottaSoft,
     borderRadius: radius.md,
-    padding: 14,
+    padding: spacing.lg,
   },
   viewfinder: {
     backgroundColor: colors.forest,
@@ -159,8 +159,8 @@ const styles = StyleSheet.create({
     aspectRatio: 1.05,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-    gap: 6,
+    padding: spacing.xxl,
+    gap: spacing.sm,
     ...shadow,
   },
   leafCircle: {
@@ -170,16 +170,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.leaf,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: spacing.md,
   },
-  corner: { position: 'absolute', width: CORNER, height: CORNER, borderColor: '#A9CBA6' },
+  corner: { position: 'absolute', width: CORNER, height: CORNER, borderColor: colors.leafPale },
   tl: { top: 18, left: 18, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 10 },
   tr: { top: 18, right: 18, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 10 },
   bl: { bottom: 18, left: 18, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 10 },
   br: { bottom: 18, right: 18, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 10 },
-  actions: { gap: 12 },
-  tipsCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, gap: 10, ...shadow },
-  tipsHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tipRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  tipIcon: { marginTop: 4 },
+  actions: { gap: spacing.md },
+  tipsCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md, ...shadow },
+  tipsHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  tipRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  tipIcon: { marginTop: spacing.xs },
 });

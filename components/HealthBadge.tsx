@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, spacing } from '@/constants/theme';
 import type { HealthStatus } from '@/types/plant';
 import { HEALTH_LABELS } from '@/utils/plantStatus';
 
@@ -8,7 +8,7 @@ import { AppText } from './AppText';
 
 const TONES: Record<HealthStatus, { bg: string; fg: string }> = {
   healthy: { bg: colors.leafSoft, fg: colors.leaf },
-  thirsty: { bg: colors.amberSoft, fg: '#9A5B0E' },
+  thirsty: { bg: colors.amberSoft, fg: colors.amberText },
   needsCare: { bg: colors.dangerSoft, fg: colors.danger },
 };
 
@@ -28,10 +28,10 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing.sm,
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xxs,
     borderRadius: radius.pill,
   },
   dot: { width: 7, height: 7, borderRadius: 4 },

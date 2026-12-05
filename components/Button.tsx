@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, fonts, radius } from '@/constants/theme';
+import { colors, radius, spacing, typography } from '@/constants/theme';
 
 import { AppText } from './AppText';
 
@@ -72,12 +72,12 @@ const styles = StyleSheet.create({
   base: {
     minHeight: 48,
     borderRadius: radius.pill,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.xl,
     justifyContent: 'center',
     borderWidth: 1.5,
   },
-  lg: { minHeight: 58, paddingHorizontal: 24 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  label: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 24 },
-  labelLg: { fontSize: 17, lineHeight: 27 },
+  lg: { minHeight: 58, paddingHorizontal: spacing.xxl },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  label: typography.bodyStrong,
+  labelLg: typography.bodyLarge,
 });

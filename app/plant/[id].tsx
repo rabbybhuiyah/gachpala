@@ -11,7 +11,7 @@ import { Button } from '@/components/Button';
 import { CareGuideList } from '@/components/CareCard';
 import { EmptyState } from '@/components/EmptyState';
 import { HealthBadge } from '@/components/HealthBadge';
-import { colors, fonts, radius, shadow } from '@/constants/theme';
+import { colors, radius, shadow, spacing, typography } from '@/constants/theme';
 import { deletePlant, getPlant, getWateringLogs, logWatering, updateNickname } from '@/services/db';
 import { deletePlantImage } from '@/services/imageStorage';
 import { cancelReminderFor, disableReminder, enableReminder, rescheduleReminder } from '@/services/notifications';
@@ -197,7 +197,7 @@ export default function PlantDetailScreen() {
           ),
         }}
       />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxxl }]}>
         <Image source={{ uri: plant.imageUri }} style={styles.hero} />
 
         <View style={styles.titleBlock}>
@@ -217,7 +217,7 @@ export default function PlantDetailScreen() {
               <Ionicons name="water" size={26} color={colors.white} />
             </View>
             <View style={styles.flex}>
-              <AppText variant="heading" color={days <= 0 ? colors.terracotta : colors.forest}>
+              <AppText variant="heading" color={days <= 0 ? colors.terracottaText : colors.forest}>
                 {wateringCountdownText(days)}
               </AppText>
               <AppText variant="caption">
@@ -289,7 +289,7 @@ export default function PlantDetailScreen() {
             logs.map((log, i) => (
               <View key={log.id} style={[styles.logRow, i < logs.length - 1 && styles.logDivider]}>
                 <View style={styles.logDot}>
-                  <Ionicons name="water" size={14} color="#2B7BB9" />
+                  <Ionicons name="water" size={14} color={colors.water} />
                 </View>
                 <View style={styles.flex}>
                   <AppText variant="bodyStrong">
@@ -317,7 +317,7 @@ export default function PlantDetailScreen() {
           isPresented={renameOpen}
           onDismiss={() => setRenameOpen(false)}
           containerColor={colors.cream}
-          contentPadding={{ top: 8, bottom: insets.bottom + 16, left: 20, right: 20 }}
+          contentPadding={{ top: spacing.sm, bottom: insets.bottom + spacing.lg, left: spacing.xl, right: spacing.xl }}
         >
           <View style={styles.sheet}>
             <AppText variant="heading">ডাকনাম বদলান</AppText>
@@ -332,14 +332,14 @@ export default function PlantDetailScreen() {
                   nicknameDraft.set(text);
                 }}
                 placeholder="নতুন ডাকনাম"
-                placeholderTextColor="#9AA39B"
+                placeholderTextColor={colors.placeholder}
                 accessibilityLabel="গাছের নতুন ডাকনাম"
                 maxLength={40}
                 autoFocus
                 returnKeyType="done"
                 onSubmitEditing={saveNickname}
                 style={styles.sheetInput}
-                textStyle={{ fontFamily: fonts.regular, fontSize: 16, color: colors.text }}
+                textStyle={{ fontFamily: typography.input.fontFamily, fontSize: typography.input.fontSize, color: colors.text }}
               />
             </Host>
             <Button label="সংরক্ষণ করুন" icon="checkmark" loading={renaming} onPress={saveNickname} />
@@ -353,58 +353,58 @@ export default function PlantDetailScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream },
-  content: { padding: 20, gap: 16, backgroundColor: colors.cream },
+  content: { padding: spacing.xl, gap: spacing.lg, backgroundColor: colors.cream },
   flex: { flex: 1 },
   hero: { width: '100%', aspectRatio: 1.3, borderRadius: radius.lg, backgroundColor: colors.sand },
-  titleBlock: { gap: 2 },
+  titleBlock: { gap: spacing.xxs },
   italic: { fontStyle: 'italic', fontFamily: undefined },
   waterCard: {
     backgroundColor: colors.leafSoft,
     borderRadius: radius.lg,
-    padding: 18,
-    gap: 14,
+    padding: spacing.xl,
+    gap: spacing.lg,
   },
   waterCardDue: { backgroundColor: colors.terracottaSoft },
-  waterTop: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  waterTop: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
   waterIcon: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#2B7BB9',
+    backgroundColor: colors.water,
     alignItems: 'center',
     justifyContent: 'center',
   },
   reminderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
     backgroundColor: colors.card,
     borderRadius: radius.md,
-    padding: 16,
+    padding: spacing.lg,
     ...shadow,
   },
-  section: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 6, ...shadow },
-  sectionTitle: { marginTop: 4 },
-  historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
-  history: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 16, ...shadow },
-  historyEmpty: { paddingVertical: 20 },
-  logRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  section: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm, ...shadow },
+  sectionTitle: { marginTop: spacing.xs },
+  historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs },
+  history: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: spacing.lg, ...shadow },
+  historyEmpty: { paddingVertical: spacing.xl },
+  logRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   logDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  sheet: { gap: 10 },
+  sheet: { gap: spacing.md },
   sheetInputHost: { alignSelf: 'stretch' },
   sheetInput: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
   },
   logDot: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#DCEBF6',
+    backgroundColor: colors.waterSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

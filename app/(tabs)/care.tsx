@@ -20,7 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { colors, fonts, radius, shadow } from '@/constants/theme';
+import { colors, radius, shadow, spacing, typography } from '@/constants/theme';
 import { clearApiKey, ENV_API_KEY, maskKey, resolveApiKey, saveApiKey, type ApiKeySource } from '@/services/apiKey';
 import { SERVER_AVAILABLE } from '@/services/plantIdentifier';
 import { getAllPlants, getPlant, logWatering } from '@/services/db';
@@ -182,7 +182,7 @@ export default function CareScreen() {
           {/* পরিসংখ্যান */}
           <View style={styles.stats}>
             <StatCard icon="leaf" label="মোট গাছ" value={plants.length} tint={colors.leaf} />
-            <StatCard icon="water" label="আজ পানি পেয়েছে" value={wateredTodayCount} tint="#2B7BB9" />
+            <StatCard icon="water" label="আজ পানি পেয়েছে" value={wateredTodayCount} tint={colors.water} />
             <StatCard icon="notifications" label="আসন্ন রিমাইন্ডার" value={scheduledCount} tint={colors.terracotta} />
           </View>
 
@@ -255,7 +255,7 @@ export default function CareScreen() {
               value={keyInput}
               onChangeText={setKeyInput}
               placeholder={keySource === 'none' ? 'API কী পেস্ট করুন' : 'নতুন কী দিয়ে বদলাতে পেস্ট করুন'}
-              placeholderTextColor="#9AA39B"
+              placeholderTextColor={colors.placeholder}
               style={styles.input}
               secureTextEntry
               autoCapitalize="none"
@@ -360,7 +360,7 @@ function InfoBox({ text, icon = 'information-circle', positive }: { text: string
 function StatusPill({ ok, text }: { ok: boolean; text: string }) {
   return (
     <View style={[styles.pill, { backgroundColor: ok ? colors.leafSoft : colors.terracottaSoft }]}>
-      <AppText variant="label" color={ok ? colors.leaf : colors.terracotta}>
+      <AppText variant="label" color={ok ? colors.leaf : colors.terracottaText}>
         {text}
       </AppText>
     </View>
@@ -394,7 +394,7 @@ function TaskRow({
         <AppText variant="bodyStrong" numberOfLines={1}>
           {plant.nickname}
         </AppText>
-        <AppText variant="caption" color={urgent ? colors.terracotta : colors.muted} numberOfLines={1}>
+        <AppText variant="caption" color={urgent ? colors.terracottaText : colors.muted} numberOfLines={1}>
           {subtitle}
         </AppText>
       </View>
@@ -429,63 +429,63 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.cream },
   center: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  content: { padding: 20, paddingBottom: 40, gap: 14 },
-  stats: { flexDirection: 'row', gap: 10 },
+  content: { padding: spacing.xl, paddingBottom: spacing.x4l, gap: spacing.lg },
+  stats: { flexDirection: 'row', gap: spacing.md },
   statCard: {
     flex: 1,
     backgroundColor: colors.card,
     borderRadius: radius.md,
-    paddingVertical: 14,
-    paddingHorizontal: 6,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
     alignItems: 'center',
-    gap: 2,
+    gap: spacing.xxs,
     ...shadow,
   },
-  statValue: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 38 },
-  sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  statValue: typography.stat,
+  sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   countPill: {
     backgroundColor: colors.terracotta,
     borderRadius: radius.pill,
     minWidth: 26,
-    paddingHorizontal: 8,
+    paddingHorizontal: spacing.sm,
     alignItems: 'center',
   },
   infoBox: {
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.md,
     alignItems: 'center',
     backgroundColor: colors.sand,
     borderRadius: radius.md,
-    padding: 14,
+    padding: spacing.lg,
   },
-  listCard: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, ...shadow },
-  taskRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  listCard: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: spacing.lg, ...shadow },
+  taskRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   thumb: { width: 48, height: 48, borderRadius: 12, backgroundColor: colors.sand },
   doneBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
     backgroundColor: colors.forest,
     borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     minWidth: 96,
     justifyContent: 'center',
   },
-  settingsCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 10, ...shadow },
-  settingHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  pill: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 1 },
+  settingsCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, ...shadow },
+  settingHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  pill: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xxs },
   input: {
     backgroundColor: colors.cream,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontFamily: fonts.regular,
-    fontSize: 15,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    fontFamily: typography.input.fontFamily,
+    fontSize: typography.input.fontSize,
     color: colors.text,
   },
-  keyActions: { flexDirection: 'row', gap: 10 },
+  keyActions: { flexDirection: 'row', gap: spacing.md },
 });

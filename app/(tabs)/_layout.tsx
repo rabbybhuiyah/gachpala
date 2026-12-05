@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
 
-import { colors, fonts } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -18,14 +18,14 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.forest,
-        tabBarInactiveTintColor: '#8A958B',
+        tabBarInactiveTintColor: colors.tabInactive,
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
           height: 64,
-          paddingTop: 6,
+          paddingTop: spacing.sm,
         },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },
+        tabBarLabelStyle: { fontFamily: typography.label.fontFamily, fontSize: typography.label.fontSize },
         sceneStyle: { backgroundColor: colors.cream },
       }}
     >

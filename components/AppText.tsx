@@ -1,6 +1,6 @@
 import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { colors, fonts } from '@/constants/theme';
+import { colors, fonts, typography } from '@/constants/theme';
 
 type Variant = 'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'caption' | 'label';
 
@@ -22,11 +22,11 @@ export function AppText({ variant = 'body', color, align, style, ...rest }: AppT
 
 const styles = StyleSheet.create({
   base: { color: colors.text, fontFamily: fonts.regular },
-  display: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 44 },
-  title: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 34 },
-  heading: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 28 },
-  body: { fontSize: 15, lineHeight: 25 },
-  bodyStrong: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 25 },
-  caption: { fontSize: 13, lineHeight: 21, color: colors.muted },
-  label: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 19 },
+  display: typography.display,
+  title: typography.title,
+  heading: typography.heading,
+  body: typography.body,
+  bodyStrong: typography.bodyStrong,
+  caption: { ...typography.caption, color: colors.muted },
+  label: typography.label,
 });
