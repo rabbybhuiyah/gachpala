@@ -1,0 +1,11 @@
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Gachpala",
+        "supportEmail": "fazly.bhuiyan@northsouth.edu"
+      }
+    }
+  }
+}

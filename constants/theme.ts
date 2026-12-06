@@ -44,6 +44,20 @@ export const colors = {
   overlayLightStrong: 'rgba(255,255,255,0.8)',
 } as const;
 
+/**
+ * ব্র্যান্ড (আইকন ও স্প্ল্যাশ) — "Splash screen · Canopy" ডিজাইন থেকে।
+ * scripts/generate-brand-assets.mjs-এর রঙের সাথে মিল রাখুন।
+ */
+export const brand = {
+  background: '#222325',
+  onBackground: '#FFFFFF',
+  onBackgroundMuted: '#ADADAD', // background-এর উপর ৭.০১:১
+  track: '#404145',
+  leafDark: '#0C7F49',
+  leafVivid: '#1DBF73',
+  leafLight: '#3FD08B',
+} as const;
+
 export const fonts = {
   light: 'HindSiliguri_300Light',
   regular: 'HindSiliguri_400Regular',

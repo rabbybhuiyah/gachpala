@@ -16,9 +16,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#1F4D2B",
+        "backgroundColor": "#222325",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -40,9 +39,14 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FBF6EC",
-          "image": "./assets/icon.png",
-          "imageWidth": 160
+          "backgroundColor": "#222325",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#222325",
+            "image": "./assets/splash-icon.png"
+          }
         }
       ],
       [
@@ -61,7 +65,22 @@
       [
         "expo-notifications",
         {
-          "color": "#1F4D2B"
+          "color": "#1DBF73",
+          "defaultChannel": "general"
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "2.4.0"
+          },
+          "ios": {
+            "useFrameworks": "static"
+          }
         }
       ]
     ],

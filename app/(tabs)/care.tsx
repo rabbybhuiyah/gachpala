@@ -10,6 +10,7 @@ import {
   Linking,
   Platform,
   Pressable,
+  Share,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -18,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AccountCard } from '@/components/AccountCard';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { colors, radius, shadow, spacing, typography } from '@/constants/theme';
@@ -31,6 +33,7 @@ import {
   rescheduleReminder,
   type PermissionState,
 } from '@/services/notifications';
+import { getSavedPushToken, PUSH_SUPPORTED, registerPushToken } from '@/services/push';
 import type { SavedPlant } from '@/types/plant';
 import { formatBanglaDate, formatBanglaWeekday } from '@/utils/banglaDate';
 import { toBanglaNumber } from '@/utils/banglaNumbers';
@@ -45,6 +48,7 @@ export default function CareScreen() {
   const [scheduledCount, setScheduledCount] = useState(0);
   const [permission, setPermission] = useState<PermissionState>('undetermined');
   const [now, setNow] = useState(() => Date.now());
+  const [pushToken, setPushToken] = useState<string | null>(null);
 
   const [keySource, setKeySource] = useState<ApiKeySource>('none');
   const [activeKey, setActiveKey] = useState('');
@@ -53,11 +57,12 @@ export default function CareScreen() {
 
   const load = useCallback(async () => {
     try {
-      const [all, count, perm, key] = await Promise.all([
+      const [all, count, perm, key, token] = await Promise.all([
         getAllPlants(),
         countScheduledReminders(),
         getPermissionState().catch(() => 'undetermined' as PermissionState),
         resolveApiKey(),
+        getSavedPushToken().catch(() => null),
       ]);
       setNow(Date.now());
       setPlants(all);
@@ -65,6 +70,7 @@ export default function CareScreen() {
       setPermission(perm);
       setKeySource(key.source);
       setActiveKey(key.key);
+      setPushToken(token);
     } catch {
       setPlants([]);
     }
@@ -145,6 +151,7 @@ export default function CareScreen() {
     }
     const granted = await requestPermission();
     setPermission(granted ? 'granted' : 'denied');
+    if (granted) setPushToken(await registerPushToken().catch(() => null));
   };
 
   if (plants === null) {
@@ -231,6 +238,8 @@ export default function CareScreen() {
           {/* সেটিংস */}
           <SectionTitle icon="settings" title="সেটিংস" />
 
+          <AccountCard />
+
           <View style={styles.settingsCard}>
             <View style={styles.settingHead}>
               <Ionicons name="key" size={20} color={colors.forest} />
@@ -298,6 +307,17 @@ export default function CareScreen() {
                 variant="secondary"
                 onPress={onPermission}
               />
+            ) : null}
+            {PUSH_SUPPORTED && permission === 'granted' && pushToken ? (
+              <Pressable
+                onPress={() => Share.share({ message: pushToken }).catch(() => {})}
+                accessibilityRole="button"
+                accessibilityHint="Firebase কনসোল থেকে পরীক্ষামূলক পুশ পাঠাতে টোকেনটি শেয়ার করুন"
+              >
+                <AppText variant="label" color={colors.leaf}>
+                  পুশ টোকেন (FCM) শেয়ার করুন →
+                </AppText>
+              </Pressable>
             ) : null}
           </View>
         </ScrollView>

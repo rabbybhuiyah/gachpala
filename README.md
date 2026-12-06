@@ -6,11 +6,13 @@ A fully Bengali-language plant identification and care-tracker app built with Ex
 
 ## 📥 ডাউনলোড (Android APK)
 
-**[গাছপালা v1.0.0 APK ডাউনলোড করুন](https://expo.dev/artifacts/eas/Gt5Fra3H546mCUUHC9i9ZmkHcgxgz7CckpYeKfqXlRU.apk)** (~১২৭ MB · versionCode ২ · Android)
+**[গাছপালা v1.0.0 APK ডাউনলোড করুন](https://expo.dev/artifacts/eas/dVJH5hh3LKbvkL_u6SaIzu7ppmXXKlOKtsHlM9Mi__k.apk)** (~১৩০ MB · versionCode ৩ · Android)
+
+নতুন সংস্করণে: নতুন আইকন ও অ্যানিমেটেড স্প্ল্যাশ, Google/ইমেইল দিয়ে অ্যাকাউন্ট, পুশ নোটিফিকেশন। আগের সংস্করণের উপর আপডেট হিসেবে ইনস্টল হয়।
 
 ইনস্টল করতে: ফোনে লিংকটি খুলে ফাইলটি ডাউনলোড করুন, তারপর ট্যাপ করুন। প্রথমবার Android ব্রাউজার বা ফাইল ম্যানেজার থেকে "অজানা অ্যাপ ইনস্টল" করার অনুমতি চাইবে। নিজের API কী ছাড়াই গাছ শনাক্ত করা যাবে — অ্যাপটি `gachpala.expo.app` সার্ভার ব্যবহার করে।
 
-> Download the production APK above (built with EAS Build, profile `production-apk`). [Build details](https://expo.dev/accounts/webry-technologies/projects/gachpala/builds/70d9776b-0e86-416e-87fc-e5aab4bb287c)
+> Download the production APK above (built with EAS Build, profile `production-apk`). [Build details](https://expo.dev/accounts/webry-technologies/projects/gachpala/builds/4d9f7e9b-503e-485c-aa68-6dd0bb58451b)
 
 ## বৈশিষ্ট্য (Features)
 
