@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -11,26 +13,81 @@ import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { resolveApiKey } from '@/services/apiKey';
 import { SERVER_AVAILABLE } from '@/services/plantIdentifier';
 
-const TIPS: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
-  { icon: 'sunny-outline', text: 'দিনের আলোতে ছবি তুলুন, সরাসরি কড়া রোদ এড়িয়ে চলুন।' },
-  { icon: 'scan-outline', text: 'একটি পাতা বা ফুল ফ্রেমের মাঝখানে রাখুন।' },
-  { icon: 'hand-left-outline', text: 'ক্যামেরা স্থির রাখুন যাতে ছবি ঝাপসা না হয়।' },
-  { icon: 'flower-outline', text: 'ফুল বা ফল থাকলে সেটিও ছবিতে রাখলে শনাক্ত করা সহজ হয়।' },
+/** এক লাইনের ছোট চেকলিস্ট। */
+const TIPS = [
+  'দিনের আলোতে তুলুন, কড়া রোদে নয়',
+  'পাতা বা ফুল ফ্রেমের মাঝখানে রাখুন',
+  'ক্যামেরা স্থির রাখুন',
+  'ফুল বা ফল থাকলে ছবিতে রাখুন',
 ];
 
 export default function IdentifyScreen() {
   const [hasKey, setHasKey] = useState(true);
   const [picking, setPicking] = useState(false);
+  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+  // একসাথে একটিই ক্যামেরা প্রিভিউ চলতে পারে, তাই ট্যাব দেখা না গেলে প্রিভিউ সরিয়ে ফেলা হয়
+  const [focused, setFocused] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraFailed, setCameraFailed] = useState(false);
+  const [capturing, setCapturing] = useState(false);
+  const cameraRef = useRef<CameraView>(null);
 
   useFocusEffect(
     useCallback(() => {
+      setFocused(true);
       resolveApiKey()
         .then(({ key }) => setHasKey(!!key || SERVER_AVAILABLE))
         .catch(() => setHasKey(SERVER_AVAILABLE));
+      return () => {
+        setFocused(false);
+        setCameraReady(false);
+      };
     }, []),
   );
 
-  const openCamera = () => router.push('/camera');
+  const livePreview = !!cameraPermission?.granted && focused && !cameraFailed;
+
+  const leaveTab = () => {
+    setFocused(false);
+    setCameraReady(false);
+  };
+
+  const openFullCamera = () => {
+    leaveTab();
+    router.push('/camera');
+  };
+
+  /** প্রিভিউ চালু থাকলে এখান থেকেই ছবি; নইলে পূর্ণ পর্দার ক্যামেরা। */
+  const takePhoto = async () => {
+    if (!livePreview || !cameraReady || !cameraRef.current) {
+      openFullCamera();
+      return;
+    }
+    if (capturing) return;
+    setCapturing(true);
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      const photo = await cameraRef.current.takePictureAsync({ quality: 0.85 });
+      if (!photo?.uri) throw new Error('NO_PHOTO');
+      leaveTab();
+      router.push({
+        pathname: '/result',
+        params: { uri: photo.uri, w: String(photo.width), h: String(photo.height) },
+      });
+    } catch {
+      Alert.alert('ছবি তোলা যায়নি', 'ক্যামেরা থেকে ছবি নিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+    } finally {
+      setCapturing(false);
+    }
+  };
+
+  const onEnableCamera = async () => {
+    if (cameraPermission && !cameraPermission.granted && !cameraPermission.canAskAgain) {
+      Linking.openSettings();
+      return;
+    }
+    await requestCameraPermission();
+  };
 
   const pickFromGallery = async () => {
     if (picking) return;
@@ -55,6 +112,7 @@ export default function IdentifyScreen() {
       });
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
+      leaveTab();
       router.push({
         pathname: '/result',
         params: { uri: asset.uri, w: String(asset.width ?? ''), h: String(asset.height ?? '') },
@@ -77,7 +135,11 @@ export default function IdentifyScreen() {
         </View>
 
         {!hasKey ? (
-          <Pressable style={styles.warning} onPress={() => router.navigate('/care')} accessibilityRole="button">
+          <Pressable
+            style={styles.warning}
+            onPress={() => router.navigate({ pathname: '/care', params: { advanced: '1' } })}
+            accessibilityRole="button"
+          >
             <Ionicons name="key-outline" size={20} color={colors.terracotta} />
             <AppText variant="body" style={styles.flex}>
               DeepSeek API কী যোগ করা হয়নি। যোগ করতে এখানে ট্যাপ করুন।
@@ -86,33 +148,79 @@ export default function IdentifyScreen() {
           </Pressable>
         ) : null}
 
-        <Pressable
-          style={({ pressed }) => [styles.viewfinder, pressed && { opacity: 0.92 }]}
-          onPress={openCamera}
-          accessibilityRole="button"
-          accessibilityLabel="ক্যামেরা খুলুন"
-        >
-          <View style={[styles.corner, styles.tl]} />
-          <View style={[styles.corner, styles.tr]} />
-          <View style={[styles.corner, styles.bl]} />
-          <View style={[styles.corner, styles.br]} />
-          <View style={styles.leafCircle}>
-            <Ionicons name="leaf" size={56} color={colors.cream} />
-          </View>
-          <AppText variant="heading" color={colors.cream} align="center">
+        <View style={styles.viewfinder}>
+          {livePreview ? (
+            <CameraView
+              ref={cameraRef}
+              style={StyleSheet.absoluteFill}
+              facing="back"
+              onCameraReady={() => setCameraReady(true)}
+              onMountError={() => setCameraFailed(true)}
+              accessibilityLabel="ক্যামেরার লাইভ প্রিভিউ"
+            />
+          ) : (
+            <View style={styles.placeholder}>
+              <View style={styles.leafCircle}>
+                <Ionicons name="leaf" size={48} color={colors.cream} />
+              </View>
+              {cameraPermission && !cameraPermission.granted ? (
+                <Pressable
+                  onPress={onEnableCamera}
+                  style={({ pressed }) => [styles.enableCamera, pressed && { opacity: 0.85 }]}
+                  accessibilityRole="button"
+                >
+                  <Ionicons name="camera-outline" size={18} color={colors.forest} />
+                  <AppText variant="label" color={colors.forest} style={styles.enableLabel}>
+                    {cameraPermission.canAskAgain ? 'ক্যামেরা চালু করুন' : 'সেটিংসে ক্যামেরার অনুমতি দিন'}
+                  </AppText>
+                </Pressable>
+              ) : null}
+            </View>
+          )}
+          {livePreview && !cameraReady ? (
+            <View style={styles.cameraLoading} pointerEvents="none">
+              <ActivityIndicator color={colors.cream} />
+            </View>
+          ) : null}
+          <View pointerEvents="none" style={[styles.corner, styles.tl]} />
+          <View pointerEvents="none" style={[styles.corner, styles.tr]} />
+          <View pointerEvents="none" style={[styles.corner, styles.bl]} />
+          <View pointerEvents="none" style={[styles.corner, styles.br]} />
+          {livePreview ? (
+            <Pressable
+              onPress={openFullCamera}
+              style={styles.expandBtn}
+              accessibilityRole="button"
+              accessibilityLabel="পূর্ণ পর্দায় ক্যামেরা খুলুন"
+              hitSlop={8}
+            >
+              <Ionicons name="expand" size={18} color={colors.white} />
+            </Pressable>
+          ) : null}
+        </View>
+
+        {/* সহায়ক লেখা প্রিভিউর বাইরে, যাতে ছবি ঢেকে না যায় */}
+        <View style={styles.prompt}>
+          <AppText variant="heading" align="center">
             গাছের ছবি তুলে চিনে নিন
           </AppText>
-          <AppText variant="caption" color={colors.onForestMuted} align="center">
+          <AppText variant="caption" align="center">
             পাতা, ফুল বা পুরো গাছ — যেকোনো কিছুর ছবি দিন
           </AppText>
-        </Pressable>
+        </View>
 
         <View style={styles.actions}>
-          <Button label="ছবি তুলুন" icon="camera" size="lg" onPress={openCamera} />
+          <Button
+            label="ছবি তুলুন"
+            icon="camera"
+            size="lg"
+            loading={capturing}
+            onPress={takePhoto}
+            accessibilityHint={livePreview ? 'প্রিভিউ থেকে সরাসরি ছবি তোলে' : 'ক্যামেরা খোলে'}
+          />
           <Button
             label="গ্যালারি থেকে বাছুন"
-            icon="images"
-            size="lg"
+            icon="images-outline"
             variant="secondary"
             loading={picking}
             onPress={pickFromGallery}
@@ -122,13 +230,15 @@ export default function IdentifyScreen() {
         <View style={styles.tipsCard}>
           <View style={styles.tipsHeader}>
             <Ionicons name="bulb" size={20} color={colors.amber} />
-            <AppText variant="heading">ভালো ছবি তোলার টিপস</AppText>
+            <AppText variant="heading" accessibilityRole="header">
+              ভালো ছবি তোলার টিপস
+            </AppText>
           </View>
           {TIPS.map((tip) => (
-            <View key={tip.text} style={styles.tipRow}>
-              <Ionicons name={tip.icon} size={18} color={colors.leaf} style={styles.tipIcon} />
-              <AppText variant="body" style={styles.flex}>
-                {tip.text}
+            <View key={tip} style={styles.tipRow}>
+              <Ionicons name="checkmark-circle" size={20} color={colors.leaf} />
+              <AppText variant="bodyStrong" color={colors.text} numberOfLines={1} style={styles.flex}>
+                {tip}
               </AppText>
             </View>
           ))}
@@ -156,22 +266,42 @@ const styles = StyleSheet.create({
   viewfinder: {
     backgroundColor: colors.forest,
     borderRadius: radius.lg,
-    aspectRatio: 1.05,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-    gap: spacing.sm,
+    aspectRatio: 1,
+    overflow: 'hidden',
     ...shadow,
   },
+  placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xxl },
   leafCircle: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
     backgroundColor: colors.leaf,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.md,
   },
+  enableCamera: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.cream,
+  },
+  enableLabel: { fontSize: 14 },
+  cameraLoading: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
+  expandBtn: {
+    position: 'absolute',
+    bottom: 18,
+    alignSelf: 'center',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.scrim,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  prompt: { gap: spacing.xxs, marginTop: -spacing.sm },
   corner: { position: 'absolute', width: CORNER, height: CORNER, borderColor: colors.leafPale },
   tl: { top: 18, left: 18, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 10 },
   tr: { top: 18, right: 18, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 10 },
@@ -180,6 +310,5 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md },
   tipsCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md, ...shadow },
   tipsHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  tipRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
-  tipIcon: { marginTop: spacing.xs },
+  tipRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
 });

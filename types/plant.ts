@@ -15,6 +15,8 @@ export interface PlantIdentification {
   /** বাংলা অঙ্কে শতাংশ, যেমন "৯৫%" */
   confidence: string;
   descriptionBn: string;
+  /** কাটা ফুল (ভাসে রাখা) হলে true; টব বা বাগানের গাছ হলে false। */
+  isCutFlower?: boolean;
   careGuide: CareGuide;
 }
 
@@ -36,6 +38,8 @@ export interface SavedPlant {
   lastWateredAt: number | null;
   reminderEnabled: boolean;
   notificationId: string | null;
+  /** কাটা ফুল (ভাসে রাখা) — পানি বদলানোর বিরতি সর্বোচ্চ ২ দিন। */
+  isCutFlower: boolean;
 }
 
 export interface WateringLog {

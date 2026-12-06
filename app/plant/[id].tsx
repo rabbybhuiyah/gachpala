@@ -12,9 +12,16 @@ import { CareGuideList } from '@/components/CareCard';
 import { EmptyState } from '@/components/EmptyState';
 import { HealthBadge } from '@/components/HealthBadge';
 import { colors, radius, shadow, spacing, typography } from '@/constants/theme';
-import { deletePlant, getPlant, getWateringLogs, logWatering, updateNickname } from '@/services/db';
+import { deletePlant, getPlant, getWateringLogs, logWatering, setCutFlower, updateNickname } from '@/services/db';
 import { deletePlantImage } from '@/services/imageStorage';
-import { cancelReminderFor, disableReminder, enableReminder, rescheduleReminder } from '@/services/notifications';
+import {
+  cancelReminderFor,
+  disableReminder,
+  enableReminder,
+  getReminderTime,
+  reminderTimeLabel,
+  rescheduleReminder,
+} from '@/services/notifications';
 import type { SavedPlant, WateringLog } from '@/types/plant';
 import {
   formatBanglaDate,
@@ -24,6 +31,8 @@ import {
   formatRelativeBanglaDay,
 } from '@/utils/banglaDate';
 import { toBanglaNumber } from '@/utils/banglaNumbers';
+import { CUT_FLOWER_MAX_INTERVAL_DAYS, effectiveInterval } from '@/utils/careState';
+import { displayNames } from '@/utils/plantNames';
 import {
   daysUntilWatering,
   healthStatus,
@@ -44,6 +53,7 @@ export default function PlantDetailScreen() {
   const [togglingReminder, setTogglingReminder] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
+  const [changingType, setChangingType] = useState(false);
   const nicknameDraft = useNativeState('');
 
   const load = useCallback(async () => {
@@ -52,7 +62,7 @@ export default function PlantDetailScreen() {
       return;
     }
     try {
-      const [p, l] = await Promise.all([getPlant(plantId), getWateringLogs(plantId)]);
+      const [p, l] = await Promise.all([getPlant(plantId), getWateringLogs(plantId), getReminderTime()]);
       setPlant(p);
       setLogs(l);
     } catch {
@@ -88,6 +98,25 @@ export default function PlantDetailScreen() {
 
   const days = daysUntilWatering(plant);
   const alreadyToday = wateredToday(plant);
+  const names = displayNames(plant);
+  const interval = effectiveInterval(plant.wateringIntervalDays, plant.isCutFlower);
+
+  const onChangeType = async (isCutFlower: boolean) => {
+    if (changingType || isCutFlower === plant.isCutFlower) return;
+    setChangingType(true);
+    try {
+      await setCutFlower(plant.id, isCutFlower);
+      Haptics.selectionAsync().catch(() => {});
+      const updated = await getPlant(plant.id);
+      // বিরতি বদলালে রিমাইন্ডারের দিনও বদলায়
+      if (updated) await rescheduleReminder(updated).catch(() => {});
+      await load();
+    } catch {
+      Alert.alert('পরিবর্তন করা যায়নি', 'অনুগ্রহ করে আবার চেষ্টা করুন।');
+    } finally {
+      setChangingType(false);
+    }
+  };
 
   const onWatered = async () => {
     if (watering) return;
@@ -136,7 +165,7 @@ export default function PlantDetailScreen() {
   };
 
   const onDelete = () => {
-    Alert.alert('গাছটি মুছে ফেলবেন?', `"${plant.nickname}" এবং এর যত্নের সব ইতিহাস স্থায়ীভাবে মুছে যাবে।`, [
+    Alert.alert('গাছটি মুছে ফেলবেন?', `"${names.titleBn}" এবং এর যত্নের সব ইতিহাস স্থায়ীভাবে মুছে যাবে।`, [
       { text: 'বাতিল', style: 'cancel' },
       {
         text: 'মুছে ফেলুন',
@@ -189,7 +218,7 @@ export default function PlantDetailScreen() {
     <>
       <Stack.Screen
         options={{
-          title: plant.nickname,
+          title: names.titleBn,
           headerRight: () => (
             <Pressable onPress={openRename} hitSlop={10} accessibilityRole="button" accessibilityLabel="নাম বদলান">
               <Ionicons name="create-outline" size={24} color={colors.forest} />
@@ -203,11 +232,17 @@ export default function PlantDetailScreen() {
         <View style={styles.titleBlock}>
           <HealthBadge status={healthStatus(plant)} />
           <AppText variant="display" color={colors.forest}>
-            {plant.nickname}
+            {names.titleBn}
           </AppText>
-          <AppText variant="bodyStrong" color={colors.muted}>
-            {plant.commonNameBn} • <AppText style={styles.italic}>{plant.scientificName}</AppText>
-          </AppText>
+          {names.subtitleBn ? (
+            <AppText variant="bodyStrong" color={colors.muted}>
+              {names.subtitleBn === plant.scientificName ? (
+                <AppText style={styles.italic}>{names.subtitleBn}</AppText>
+              ) : (
+                names.subtitleBn
+              )}
+            </AppText>
+          ) : null}
         </View>
 
         {/* পানি দেওয়ার কার্ড */}
@@ -221,7 +256,7 @@ export default function PlantDetailScreen() {
                 {wateringCountdownText(days)}
               </AppText>
               <AppText variant="caption">
-                পরবর্তী: {formatBanglaWeekday(next)}, {formatBanglaDate(next)} • {intervalText(plant.wateringIntervalDays)}
+                পরবর্তী: {formatBanglaWeekday(next)}, {formatBanglaDate(next)} • {intervalText(interval)}
               </AppText>
             </View>
           </View>
@@ -250,11 +285,44 @@ export default function PlantDetailScreen() {
           <Ionicons name="notifications-outline" size={22} color={colors.forest} />
           <View style={styles.flex}>
             <AppText variant="bodyStrong">পানি দেওয়ার রিমাইন্ডার</AppText>
-            <AppText variant="caption">নির্ধারিত দিনে সকাল ৯টায় বাংলায় মনে করিয়ে দেওয়া হবে</AppText>
+            <AppText variant="caption">নির্ধারিত দিনে {reminderTimeLabel()}-এ বাংলায় মনে করিয়ে দেওয়া হবে</AppText>
           </View>
           <Host matchContents seedColor={colors.leaf}>
             <Switch value={plant.reminderEnabled} onValueChange={onToggleReminder} disabled={togglingReminder} />
           </Host>
+        </View>
+
+        {/* ধরন: টব/বাগানের গাছ নাকি ভাসে রাখা কাটা ফুল */}
+        <View style={styles.section}>
+          <AppText variant="bodyStrong">এটি কী ধরনের?</AppText>
+          <View style={styles.typeRow} accessibilityRole="radiogroup">
+            {[
+              { value: false, label: 'টব বা বাগানের গাছ', icon: 'leaf-outline' as const },
+              { value: true, label: 'কাটা ফুল (ভাসে রাখা)', icon: 'flower-outline' as const },
+            ].map((opt) => {
+              const selected = plant.isCutFlower === opt.value;
+              return (
+                <Pressable
+                  key={opt.label}
+                  onPress={() => onChangeType(opt.value)}
+                  disabled={changingType}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected, disabled: changingType }}
+                  style={({ pressed }) => [styles.typeOption, selected && styles.typeOptionSelected, pressed && { opacity: 0.85 }]}
+                >
+                  <Ionicons name={opt.icon} size={18} color={selected ? colors.white : colors.forest} />
+                  <AppText variant="label" color={selected ? colors.white : colors.forest} style={styles.typeLabel}>
+                    {opt.label}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+          <AppText variant="caption">
+            {plant.isCutFlower
+              ? `ভাসের পানি প্রতি ${toBanglaNumber(CUT_FLOWER_MAX_INTERVAL_DAYS)} দিনে বদলান। প্রতিবার ডাঁটার নিচ থেকে একটু তেরছা করে কেটে দিন, আর সরাসরি রোদ ও পাকা ফল থেকে দূরে রাখুন।`
+              : 'মাটিতে শিকড় থাকা গাছ; নিচের যত্নের নির্দেশিকা অনুযায়ী পানি দিন।'}
+          </AppText>
         </View>
 
         <View style={styles.section}>
@@ -391,6 +459,22 @@ const styles = StyleSheet.create({
   logRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   logDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   sheet: { gap: spacing.md },
+  typeRow: { flexDirection: 'row', gap: spacing.sm },
+  typeOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 48,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.forest,
+    backgroundColor: colors.card,
+  },
+  typeOptionSelected: { backgroundColor: colors.forest },
+  typeLabel: { fontSize: 13, flexShrink: 1 },
   sheetInputHost: { alignSelf: 'stretch' },
   sheetInput: {
     backgroundColor: colors.card,

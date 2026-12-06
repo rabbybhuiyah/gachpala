@@ -44,3 +44,4 @@ yarn-error.*
 # Firebase config (contains API keys and other apps in the shared project) — provided to EAS as a secret file
 google-services.json
 GoogleService-Info.plist
+.care-test/

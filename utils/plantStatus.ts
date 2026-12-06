@@ -1,17 +1,22 @@
 import type { HealthStatus, SavedPlant } from '@/types/plant';
 
-import { addDays, diffInCalendarDays } from './banglaDate';
 import { toBanglaNumber } from './banglaNumbers';
+import { normalizePlant, toCareEntry, type CareEntry } from './careState';
+import { localDateToDate, todayLocal } from './localDate';
 
-/** শেষ পানি দেওয়ার (বা যোগ করার) দিন থেকে পরবর্তী পানি দেওয়ার তারিখ। */
-export function nextWateringDate(plant: SavedPlant): Date {
-  const base = plant.lastWateredAt ?? plant.createdAt;
-  return addDays(base, plant.lastWateredAt ? plant.wateringIntervalDays : 0);
+/** একটি গাছের যত্নের হিসাব — utils/careState.ts-এর একই নিয়মে। */
+export function careEntry(plant: SavedPlant, now: number = Date.now()): CareEntry {
+  return toCareEntry(normalizePlant(plant), todayLocal(now));
+}
+
+/** পরবর্তী পানি দেওয়ার দিন (স্থানীয় মধ্যরাত)। */
+export function nextWateringDate(plant: SavedPlant, now: number = Date.now()): Date {
+  return localDateToDate(careEntry(plant, now).nextWateringDate);
 }
 
 /** আজ থেকে পরবর্তী পানি দেওয়া পর্যন্ত দিন (ঋণাত্মক = দেরি)। */
 export function daysUntilWatering(plant: SavedPlant, now: number = Date.now()): number {
-  return diffInCalendarDays(nextWateringDate(plant), now);
+  return careEntry(plant, now).diffDays;
 }
 
 export function wateringCountdownText(days: number): string {
@@ -21,11 +26,14 @@ export function wateringCountdownText(days: number): string {
   return `${toBanglaNumber(days)} দিন পর পানি দিন`;
 }
 
-export function healthStatus(plant: SavedPlant, now: number = Date.now()): HealthStatus {
-  const days = daysUntilWatering(plant, now);
-  if (days <= -3) return 'needsCare';
-  if (days <= 0) return 'thirsty';
+export function healthFromDiff(diffDays: number): HealthStatus {
+  if (diffDays <= -3) return 'needsCare';
+  if (diffDays <= 0) return 'thirsty';
   return 'healthy';
+}
+
+export function healthStatus(plant: SavedPlant, now: number = Date.now()): HealthStatus {
+  return healthFromDiff(daysUntilWatering(plant, now));
 }
 
 export const HEALTH_LABELS: Record<HealthStatus, string> = {
@@ -35,7 +43,7 @@ export const HEALTH_LABELS: Record<HealthStatus, string> = {
 };
 
 export function wateredToday(plant: SavedPlant, now: number = Date.now()): boolean {
-  return plant.lastWateredAt !== null && diffInCalendarDays(now, plant.lastWateredAt) === 0;
+  return careEntry(plant, now).wateredToday;
 }
 
 /** "প্রতি ৩ দিন পর পর" */

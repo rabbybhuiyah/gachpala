@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 
 import type { PlantIdentification, SavedPlant, WateringLog } from '@/types/plant';
+import { cleanCommonNameBn, cleanNickname, cleanScientificName } from '@/utils/plantNames';
 
 const DB_NAME = 'gachpala.db';
 
@@ -39,6 +40,12 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
       value TEXT
     );
   `);
+
+  // v2: কাটা ফুল (ভাসে রাখা) নাকি টব/বাগানের গাছ
+  const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(plants)');
+  if (!columns.some((c) => c.name === 'isCutFlower')) {
+    await db.execAsync('ALTER TABLE plants ADD COLUMN isCutFlower INTEGER NOT NULL DEFAULT 0');
+  }
 }
 
 export function getDb(): Promise<SQLite.SQLiteDatabase> {
@@ -55,10 +62,24 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
-type PlantRow = Omit<SavedPlant, 'reminderEnabled'> & { reminderEnabled: number };
+type PlantRow = Omit<SavedPlant, 'reminderEnabled' | 'isCutFlower'> & {
+  reminderEnabled: number;
+  isCutFlower: number | null;
+};
 
 function mapPlant(row: PlantRow): SavedPlant {
-  return { ...row, reminderEnabled: row.reminderEnabled === 1 };
+  return { ...row, reminderEnabled: row.reminderEnabled === 1, isCutFlower: row.isCutFlower === 1 };
+}
+
+/**
+ * সংরক্ষণের আগে এআই-এর নাম পরিষ্কার করা: বাংলা সাধারণ নাম শিরোনাম,
+ * ডাকনাম আলাদা ও ব্যবহারযোগ্য হলে তবেই রাখা হয়।
+ */
+export function sanitizeForSave(data: PlantIdentification, nickname: string) {
+  const scientificName = cleanScientificName(data.scientificName) || data.scientificName.trim();
+  const commonNameBn = cleanCommonNameBn(data.commonNameBn) || cleanNickname(nickname) || scientificName;
+  const nick = cleanNickname(nickname) || commonNameBn;
+  return { commonNameBn, scientificName, nickname: nick };
 }
 
 export async function getAllPlants(): Promise<SavedPlant[]> {
@@ -80,13 +101,15 @@ export async function insertPlant(
 ): Promise<number> {
   const db = await getDb();
   const now = Date.now();
+  const names = sanitizeForSave(data, nickname);
   const result = await db.runAsync(
     `INSERT INTO plants (nickname, commonNameBn, scientificName, confidence, descriptionBn,
-      sunlightBn, wateringBn, wateringIntervalDays, soilBn, toxicityBn, imageUri, createdAt, lastWateredAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    nickname,
-    data.commonNameBn,
-    data.scientificName,
+      sunlightBn, wateringBn, wateringIntervalDays, soilBn, toxicityBn, imageUri, createdAt, lastWateredAt,
+      isCutFlower)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    names.nickname,
+    names.commonNameBn,
+    names.scientificName,
     data.confidence,
     data.descriptionBn,
     data.careGuide.sunlightBn,
@@ -97,6 +120,7 @@ export async function insertPlant(
     imageUri,
     now,
     null,
+    data.isCutFlower ? 1 : 0,
   );
   return result.lastInsertRowId;
 }
@@ -136,6 +160,11 @@ export async function setReminder(
     notificationId,
     plantId,
   );
+}
+
+export async function setCutFlower(plantId: number, isCutFlower: boolean): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE plants SET isCutFlower = ? WHERE id = ?', isCutFlower ? 1 : 0, plantId);
 }
 
 export async function updateNickname(plantId: number, nickname: string): Promise<void> {

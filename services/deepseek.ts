@@ -1,4 +1,5 @@
 import type { PlantIdentification } from '@/types/plant';
+import { cleanCommonNameBn, cleanScientificName } from '@/utils/plantNames';
 import { toBanglaNumber, toBanglaPercent, toEnglishNumber } from '@/utils/banglaNumbers';
 
 /**
@@ -108,6 +109,7 @@ json কাঠামো ঠিক এরকম হবে (উদাহরণ):
   "scientificName": "Hibiscus rosa-sinensis",
   "confidence": "৯৫%",
   "descriptionBn": "জবা একটি চিরসবুজ গুল্মজাতীয় ফুলগাছ। এর বড় ও উজ্জ্বল লাল ফুল বাংলাদেশের প্রায় সব বাড়ির উঠানে দেখা যায়। সারা বছরই কমবেশি ফুল ফোটে।",
+  "isCutFlower": false,
   "careGuide": {
     "sunlightBn": "দিনে অন্তত ৫–৬ ঘণ্টা সরাসরি রোদ",
     "wateringBn": "মাটির উপরের স্তর শুকিয়ে গেলে, গরমকালে প্রায় প্রতিদিন",
@@ -124,6 +126,7 @@ json কাঠামো ঠিক এরকম হবে (উদাহরণ):
 - scientificName: সঠিক ল্যাটিন দ্বিপদ নাম।
 - confidence: বাংলা অঙ্কে শতাংশ (যেমন "৯২%")।
 - descriptionBn: ২–৩ বাক্যে গাছটির পরিচিতি।
+- isCutFlower: ছবিতে শিকড়সহ গাছ নয়, বরং ফুলদানি/ভাস বা তোড়ায় রাখা কাটা ফুল হলে true, নইলে false (json boolean)। কাটা ফুল হলে careGuide-এ ভাসের পানি বদলানো ও ডাঁটা ছাঁটার পরামর্শ দেবে এবং wateringIntervalDays হবে ১ বা ২।
 - careGuide: বাংলাদেশের আবহাওয়ায় টবে/বাগানে রাখার উপযোগী ব্যবহারিক পরামর্শ; লেখার ভেতরের সংখ্যা বাংলা অঙ্কে।
 - wateringIntervalDays: ১ থেকে ৩০-এর মধ্যে একটি পূর্ণসংখ্যা, json number হিসেবে ইংরেজি অঙ্কে।
 - toxicityBn: পোষা প্রাণী (বিড়াল/কুকুর) ও শিশুদের জন্য নিরাপদ নাকি বিষাক্ত তা স্পষ্টভাবে লিখবে।`;
@@ -245,6 +248,16 @@ function normalizeInterval(raw: unknown): number {
   return Math.min(30, Math.max(1, Math.round(n)));
 }
 
+const CUT_FLOWER_HINTS = ['ফুলদানি', 'ভাসে', 'তোড়া', 'কাটা ফুল'];
+
+/** মডেল স্পষ্ট true দিলে, অথবা বর্ণনায় ভাস/তোড়ার উল্লেখ থাকলে কাটা ফুল ধরা হয়। */
+function detectCutFlower(flag: unknown, ...texts: string[]): boolean {
+  if (flag === true || flag === 'true') return true;
+  if (flag === false || flag === 'false') return false;
+  const joined = texts.join(' ');
+  return CUT_FLOWER_HINTS.some((hint) => joined.includes(hint));
+}
+
 /** মডেলের JSON যাচাই করে নিরাপদ PlantIdentification বানায়। */
 export function parseIdentification(text: string): PlantIdentification {
   let raw: unknown;
@@ -260,12 +273,17 @@ export function parseIdentification(text: string): PlantIdentification {
   if (obj.isPlant !== true) throw new PlantIdError('NOT_A_PLANT');
 
   const care = (obj.careGuide ?? {}) as Record<string, unknown>;
+  const rawCommon = asString(obj.commonNameBn);
+  const rawScientific = asString(obj.scientificName);
+  const descriptionBn = asString(obj.descriptionBn);
   const result: PlantIdentification = {
     isPlant: true,
-    commonNameBn: asString(obj.commonNameBn),
-    scientificName: asString(obj.scientificName),
+    // ভাঙা ইংরেজি টুকরো বা পুনরাবৃত্তি থাকলে বাদ দেওয়া হয়
+    commonNameBn: cleanCommonNameBn(rawCommon),
+    scientificName: cleanScientificName(rawScientific) || rawScientific,
     confidence: normalizeConfidence(obj.confidence),
-    descriptionBn: asString(obj.descriptionBn),
+    descriptionBn,
+    isCutFlower: detectCutFlower(obj.isCutFlower, rawCommon, descriptionBn),
     careGuide: {
       sunlightBn: asString(care.sunlightBn) || 'তথ্য পাওয়া যায়নি',
       wateringBn: toBanglaNumber(asString(care.wateringBn) || 'মাটি শুকিয়ে এলে পানি দিন'),

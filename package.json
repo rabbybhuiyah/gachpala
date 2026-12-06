@@ -32,6 +32,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-notify-kit": "^10.10.2",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
@@ -51,7 +52,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "verify:care": "tsc --ignoreConfig utils/careState.ts utils/plantNames.ts utils/localDate.ts --outDir .care-test --rootDir . --module commonjs --target es2020 --skipLibCheck && node scripts/verify-care-state.cjs ./.care-test/utils"
   },
   "private": true
 }

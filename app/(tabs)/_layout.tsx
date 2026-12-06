@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
 
-import { colors, spacing, typography } from '@/constants/theme';
+import { AppText } from '@/components/AppText';
+import { colors, fonts, spacing } from '@/constants/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -10,6 +11,23 @@ function tabIcon(active: IconName, inactive: IconName) {
   return function TabIcon({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) {
     return <Ionicons name={focused ? active : inactive} size={size} color={color as string} />;
   };
+}
+
+/** সক্রিয় ট্যাবের লেবেল মোটা ও গাঢ়, যাতে কোন ট্যাবে আছেন তা রঙ ছাড়াও বোঝা যায়। */
+function TabLabel({ focused, color, children }: { focused: boolean; color: ColorValue; children: string }) {
+  return (
+    <AppText
+      numberOfLines={1}
+      style={{
+        fontFamily: focused ? fonts.bold : fonts.medium,
+        fontSize: 12.5,
+        lineHeight: 18,
+        color: color as string,
+      }}
+    >
+      {children}
+    </AppText>
+  );
 }
 
 export default function TabsLayout() {
@@ -25,7 +43,7 @@ export default function TabsLayout() {
           height: 64,
           paddingTop: spacing.sm,
         },
-        tabBarLabelStyle: { fontFamily: typography.label.fontFamily, fontSize: typography.label.fontSize },
+        tabBarLabel: TabLabel,
         sceneStyle: { backgroundColor: colors.cream },
       }}
     >

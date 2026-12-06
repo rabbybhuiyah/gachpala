@@ -8,7 +8,6 @@ import {
   useFonts,
 } from '@expo-google-fonts/hind-siliguri';
 import { NotoSansBengali_500Medium } from '@expo-google-fonts/noto-sans-bengali';
-import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -22,6 +21,7 @@ import { Button } from '@/components/Button';
 import { colors, spacing, typography } from '@/constants/theme';
 import { getDb } from '@/services/db';
 import { configureNotificationHandler, syncReminders } from '@/services/notifications';
+import { subscribeReminderOpens } from '@/services/reminderScheduler';
 import { registerPushToken, watchPushToken } from '@/services/push';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -77,16 +77,9 @@ export default function RootLayout() {
   useEffect(() => {
     // স্থানীয় নোটিফিকেশন শুধু মোবাইলে; ওয়েবে এই API নেই
     if (!dbReady || Platform.OS === 'web') return;
-    const open =(response: Notifications.NotificationResponse | null) => {
-      const plantId = response?.notification.request.content.data?.plantId;
-      if (typeof plantId === 'number') {
-        router.push({ pathname: '/plant/[id]', params: { id: String(plantId) } });
-      }
-    };
-    const last = Notifications.getLastNotificationResponse();
-    if (last) open(last);
-    const sub = Notifications.addNotificationResponseReceivedListener(open);
-    return () => sub.remove();
+    return subscribeReminderOpens((plantId) => {
+      router.push({ pathname: '/plant/[id]', params: { id: String(plantId) } });
+    });
   }, [dbReady]);
 
   // ফন্ট লোড না হওয়া পর্যন্ত নেটিভ স্প্ল্যাশ দেখা যায়
