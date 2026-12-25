@@ -126,6 +126,8 @@ services/
   notifications.ts       রিমাইন্ডার নির্ধারণ/বাতিল/সিঙ্ক
   imageStorage.ts        ছবি ছোট করা ও স্থায়ীভাবে সংরক্ষণ
   apiKey.ts              API কী (অ্যাপ সেটিংস → .env)
+  auth.native.ts         Firebase অ্যাকাউন্ট: Google, ইমেইল, মোবাইল নম্বর
+  phoneOtp.ts            মোবাইল OTP: SAVON লগইন API → AgentStack SMS (Firebase SMS নয়)
 types/plant.ts
 utils/
   banglaNumbers.ts       ইংরেজি ↔ বাংলা অঙ্ক
