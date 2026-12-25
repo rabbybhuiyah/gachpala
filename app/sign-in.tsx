@@ -283,7 +283,7 @@ export default function SignInScreen() {
                   placeholder="০১৭১২৩৪৫৬৭৮"
                   onSubmitEditing={onSendCode}
                 />
-                <AppText variant="caption">বাংলাদেশি নম্বরে +৮৮ নিজে থেকে যুক্ত হবে। SAVON-এর নামে SMS-এ ৬ সংখ্যার কোড আসবে।</AppText>
+                <AppText variant="caption">বাংলাদেশি নম্বরে +৮৮ নিজে থেকে যুক্ত হবে। SMS-এ ৬ সংখ্যার কোড আসবে।</AppText>
                 <Button
                   label="কোড পাঠান"
                   icon="chatbox-ellipses-outline"
