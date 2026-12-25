@@ -1,6 +1,8 @@
 /**
  * Firebase Authentication (React Native Firebase, মডিউলার API) —
- * ইমেইল/পাসওয়ার্ড, Google ও ফোন নম্বর (SMS কোড) দিয়ে সাইন-ইন।
+ * ইমেইল/পাসওয়ার্ড, Google ও ফোন নম্বর দিয়ে সাইন-ইন।
+ *
+ * ফোনের SMS কোড Firebase পাঠায় না; `phoneOtp.ts` (AgentStack গেটওয়ে) পাঠায় ও যাচাই করে।
  *
  * নেটিভ মডিউল Expo Go-তে থাকে না, তাই মডিউলগুলো প্রথম ব্যবহারের সময়
  * (`load()`) লোড হয় এবং Expo Go-তে `available = false` থাকে — অ্যাপ ক্র্যাশ করে না।
@@ -13,6 +15,7 @@ import { AUTH_LANGUAGE, GOOGLE_WEB_CLIENT_ID } from '@/constants/firebase';
 
 import { AuthUiError, toAuthUiError } from './authErrors';
 import type { AppUser, AuthApi, PhoneVerification } from './authTypes';
+import { phoneFromUid, sendOtp, verifyOtp } from './phoneOtp';
 
 type AuthModule = typeof import('@react-native-firebase/auth');
 type GoogleModule = typeof import('@react-native-google-signin/google-signin');
@@ -37,13 +40,16 @@ function load(): { fb: AuthModule; google: GoogleModule } {
 
 function toAppUser(user: User | null): AppUser | null {
   if (!user) return null;
+  const otpPhone = phoneFromUid(user.uid);
+  const providers = (user.providerData ?? []).map((p) => p.providerId);
+  if (otpPhone && !providers.includes('phone')) providers.push('phone');
   return {
     uid: user.uid,
     displayName: user.displayName ?? null,
     email: user.email ?? null,
-    phoneNumber: user.phoneNumber ?? null,
+    phoneNumber: user.phoneNumber ?? otpPhone,
     photoURL: user.photoURL ?? null,
-    providers: (user.providerData ?? []).map((p) => p.providerId),
+    providers,
   };
 }
 
@@ -124,11 +130,12 @@ export const auth: AuthApi = {
   startPhoneSignIn: (phoneE164) =>
     run(async (): Promise<PhoneVerification> => {
       const { fb } = load();
-      const confirmation = await fb.signInWithPhoneNumber(fb.getAuth(), phoneE164);
+      await sendOtp(phoneE164);
       return {
         confirm: (code) =>
           run(async () => {
-            await confirmation.confirm(code.trim());
+            const token = await verifyOtp(phoneE164, code.trim());
+            await fb.signInWithCustomToken(fb.getAuth(), token);
           }),
       };
     }),

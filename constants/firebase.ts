@@ -6,5 +6,5 @@
  */
 export const GOOGLE_WEB_CLIENT_ID = '1005706902486-4nnqqmme9o85gccq8630ejuell1llmkp.apps.googleusercontent.com';
 
-/** Firebase-এর SMS ও ইমেইল (পাসওয়ার্ড রিসেট ইত্যাদি) বাংলায় পাঠানোর ভাষা কোড। */
+/** Firebase-এর ইমেইল (পাসওয়ার্ড রিসেট ইত্যাদি) বাংলায় পাঠানোর ভাষা কোড। */
 export const AUTH_LANGUAGE = 'bn';
